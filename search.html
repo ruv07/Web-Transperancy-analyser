@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Product Search — WTA{% endblock %}
+{% block extra_head %}
+<style>
+.platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+@media(max-width:520px){.platform-grid{grid-template-columns:1fr 1fr}}
+.platform-pill{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;font-size:12px;color:var(--muted);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px}
+.platform-pill strong{color:var(--text);font-size:13px}
+.pill-score{font-size:10px;font-family:'Space Mono',monospace}
+.pill-high{color:var(--red)}.pill-mod{color:var(--yellow)}.pill-ok{color:var(--green)}
+</style>
+{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h1><i class="fas fa-magnifying-glass" style="color:var(--accent);margin-right:10px"></i>Product Search</h1>
+  <p>Type an exact product name to compare prices, find where it's sold, and see the manipulation score for each site.</p>
+</div>
+
+<div style="max-width:620px">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-tag"></i> Search Product by Name</div>
+    <form method="POST" action="/search/">
+      <div class="form-group">
+        <label class="form-label">Product Name</label>
+        <input class="form-control" type="text" name="product_query"
+          placeholder="e.g. Samsung Galaxy S24, Sony WH-1000XM5, Nike Air Max …"
+          required autofocus style="font-size:15px">
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">
+          Be specific — include brand and model for best results across all platforms.
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:4px">
+        <i class="fas fa-shield-halved"></i> Search &amp; Analyse Manipulation
+      </button>
+    </form>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-title"><i class="fas fa-circle-info"></i> Platform Manipulation Profiles</div>
+    <div class="platform-grid">
+      <div class="platform-pill">
+        <strong>Amazon</strong>
+        <span class="pill-score pill-mod">Manip: 32/100</span>
+        <span style="font-size:10px;color:var(--muted)">Moderate</span>
+      </div>
+      <div class="platform-pill">
+        <strong>Flipkart</strong>
+        <span class="pill-score pill-mod">Manip: 38/100</span>
+        <span style="font-size:10px;color:var(--muted)">Moderate</span>
+      </div>
+      <div class="platform-pill">
+        <strong>Croma</strong>
+        <span class="pill-score pill-ok">Manip: 26/100</span>
+        <span style="font-size:10px;color:var(--green)">Transparent</span>
+      </div>
+      <div class="platform-pill">
+        <strong>Myntra</strong>
+        <span class="pill-score pill-mod">Manip: 45/100</span>
+        <span style="font-size:10px;color:var(--muted)">Moderate</span>
+      </div>
+      <div class="platform-pill">
+        <strong>Meesho</strong>
+        <span class="pill-score pill-high">Manip: 78/100</span>
+        <span style="font-size:10px;color:var(--red)">High Risk</span>
+      </div>
+      <div class="platform-pill">
+        <strong>Reliance</strong>
+        <span class="pill-score pill-mod">Manip: 35/100</span>
+        <span style="font-size:10px;color:var(--muted)">Moderate</span>
+      </div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6">
+      Scores are calculated using the same dark-pattern engine as the Content Analyser —
+      combining platform-level known practices with live text analysis of each search result.
+    </div>
+  </div>
+</div>
+{% endblock %}

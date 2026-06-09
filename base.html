@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}WebTransparency Analyser{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root {
+  --bg:       #f0f4ff;
+  --bg2:      #ffffff;
+  --bg3:      #e8eeff;
+  --border:   #d0d9f0;
+  --accent:   #4f46e5;
+  --accent2:  #7c3aed;
+  --green:    #059669;
+  --yellow:   #d97706;
+  --red:      #dc2626;
+  --text:     #1e1b4b;
+  --muted:    #6b7280;
+  --card-shadow: 0 4px 24px rgba(79,70,229,.10);
+  --radius:   12px;
+  --sidebar-w: 270px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{height:100%;width:100%;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#e8eeff 0%,#f0f4ff 50%,#ede9fe 100%);color:var(--text);height:100vh;width:100vw;font-size:17px}
+
+/* ── Particle background ── */
+#particles-js{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ── Layout ── */
+.app-wrap{display:flex;height:100vh;width:100vw;overflow:hidden;position:relative;z-index:1}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto;
+  box-shadow:2px 0 20px rgba(79,70,229,.08)}
+.main{margin-left:var(--sidebar-w);flex:1;padding:32px 36px;position:relative;z-index:1;overflow-y:auto;height:100vh}
+
+/* ── Sidebar header ── */
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo h2{font-size:18px;font-weight:700;line-height:1.25;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-logo p{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* ── Team block inside sidebar ── */
+.team-block{padding:12px 16px;border-bottom:1px solid var(--border)}
+.team-batch{font-size:15px;font-weight:800;color:var(--accent);letter-spacing:.5px;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.team-batch i{font-size:13px;opacity:.75}
+.team-heading{font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:6px}
+.student-row{display:flex;align-items:flex-start;gap:7px;margin-bottom:6px}
+.student-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.student-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.student-roll{font-size:11.5px;color:var(--muted);font-family:'Space Mono',monospace}
+.submitted-block{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.submitted-heading{font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:7px}
+.faculty-row{display:flex;align-items:flex-start;gap:7px;margin-bottom:5px}
+.faculty-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);flex-shrink:0;margin-top:5px}
+.faculty-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+
+/* ── Nav ── */
+.sidebar-nav{flex:1;padding:12px 0}
+.nav-section{padding:8px 18px 4px;font-size:11px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);font-weight:700}
+.nav-link{display:flex;align-items:center;gap:10px;padding:10px 18px;
+  color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;
+  border-left:3px solid transparent;transition:all .2s}
+.nav-link:hover,.nav-link.active{color:var(--accent);background:rgba(79,70,229,.08);border-left-color:var(--accent)}
+.nav-link i{width:16px;text-align:center}
+.sidebar-footer{padding:14px 18px;border-top:1px solid var(--border);font-size:14px;color:var(--muted)}
+.sidebar-footer a{color:var(--red);text-decoration:none;font-weight:600}
+
+/* ── Cards ── */
+.card{background:rgba(255,255,255,0.88);backdrop-filter:blur(10px);border:1px solid rgba(209,213,246,0.7);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--card-shadow)}
+.card-title{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+
+/* ── Stat cards ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:rgba(255,255,255,0.88);backdrop-filter:blur(10px);border:1px solid rgba(209,213,246,0.7);border-radius:var(--radius);padding:20px;text-align:center;
+  box-shadow:0 4px 16px rgba(79,70,229,.08)}
+.stat-num{font-family:'Space Mono',monospace;font-size:34px;font-weight:700;color:var(--accent)}
+.stat-label{font-size:14px;color:var(--muted);margin-top:4px}
+
+/* ── Score dial ── */
+.score-ring{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-val{position:absolute;text-align:center}
+.score-ring .score-val .num{font-family:'Space Mono',monospace;font-size:38px;font-weight:700}
+.score-ring .score-val .lbl{font-size:13px;color:var(--muted);display:block;margin-top:-4px}
+
+/* ── Risk badge ── */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border-radius:20px;font-size:13px;font-weight:700;font-family:'Space Mono',monospace}
+.badge-green{background:rgba(5,150,105,.12);color:var(--green);border:1px solid rgba(5,150,105,.3)}
+.badge-yellow{background:rgba(217,119,6,.12);color:var(--yellow);border:1px solid rgba(217,119,6,.3)}
+.badge-red{background:rgba(220,38,38,.12);color:var(--red);border:1px solid rgba(220,38,38,.3)}
+
+/* ── Forms ── */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:15px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+.form-control{width:100%;background:rgba(240,244,255,0.8);border:1px solid var(--border);border-radius:8px;
+  padding:12px 16px;color:var(--text);font-size:16px;font-family:'DM Sans',sans-serif;
+  transition:border-color .2s,box-shadow .2s;outline:none}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.form-control::placeholder{color:var(--muted)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;
+  border:none;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  box-shadow:0 4px 15px rgba(79,70,229,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(79,70,229,.45)}
+.btn-secondary{background:rgba(255,255,255,0.9);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.3)}
+.btn-lg{padding:15px 30px;font-size:17px}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* ── Flash ── */
+.flash-msgs{margin-bottom:20px}
+.flash{padding:13px 18px;border-radius:8px;margin-bottom:8px;font-size:15px;font-weight:500}
+.flash-success{background:rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.3);color:var(--green)}
+.flash-danger{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:var(--red)}
+.flash-warning{background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.3);color:var(--yellow)}
+.flash-info{background:rgba(79,70,229,.1);border:1px solid rgba(79,70,229,.3);color:var(--accent)}
+
+/* ── Tables ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);padding:11px 13px;border-bottom:1px solid var(--border)}
+td{padding:13px;border-bottom:1px solid var(--border);font-size:15px;vertical-align:middle}
+tr:hover td{background:rgba(79,70,229,.04)}
+
+/* ── Progress bar ── */
+.progress{height:7px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;border-radius:3px;transition:width .8s ease}
+.pg-green{background:var(--green)} .pg-yellow{background:var(--yellow)}
+.pg-red{background:var(--red)} .pg-accent{background:var(--accent)}
+
+/* ── Chips ── */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:12px;
+  font-size:13px;font-weight:600;margin:2px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
+.chip.trigger{background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.3);color:var(--red)}
+.chip.entity{background:rgba(79,70,229,.08);border-color:rgba(79,70,229,.2);color:var(--accent)}
+
+/* ── Section header ── */
+.section-header{margin-bottom:24px}
+.section-header h1{font-size:26px;font-weight:700;margin-bottom:4px}
+.section-header p{color:var(--muted);font-size:16px}
+
+/* ── Grids ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.mt-4{margin-top:16px} .mt-6{margin-top:24px} .mb-4{margin-bottom:16px}
+.text-muted{color:var(--muted)} .text-sm{font-size:15px}
+.mono{font-family:'Space Mono',monospace}
+
+/* ── Auth page ── */
+body.auth-page{display:flex;align-items:center;justify-content:center;min-height:100vh;
+  background:linear-gradient(135deg,#e8eeff 0%,#f0f4ff 50%,#ede9fe 100%)}
+.auth-card{width:100%;max-width:420px;padding:40px;background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(16px);border:1px solid rgba(209,213,246,0.8);border-radius:16px;
+  box-shadow:0 20px 60px rgba(79,70,229,.12),0 0 0 1px rgba(255,255,255,0.5)}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo .mark{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;
+  color:var(--accent);text-transform:uppercase}
+.auth-logo h1{font-size:22px;font-weight:700;margin-top:6px;color:var(--text)}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-track{background:var(--bg3)}
+::-webkit-scrollbar-thumb{background:rgba(79,70,229,.3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+@media(max-width:900px){
+  .sidebar{width:100%;height:auto;position:relative}
+  .main{margin-left:0;padding:16px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<!-- Crystal Star Particle Background -->
+<div id="particles-js"></div>
+
+{% if current_user and current_user.is_authenticated %}
+<div class="app-wrap">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <h2>Web Transparency<br>Analyser</h2>
+      <p>Dark Pattern Detection System</p>
+    </div>
+
+    <!-- Team / Project Block -->
+    <div class="team-block">
+      <!-- Batch -->
+      <div class="team-batch"><i class="fas fa-users"></i> Batch — B12</div>
+
+      <!-- Members -->
+      <div class="team-heading">Members</div>
+      {% set members = [
+        ('Yatharth Mishra', '2401030099'),
+        ('Ruvir Gandhi',    '2401030117'),
+        ('Aryan Rawat',     '2401030097'),
+        ('Piyush Thakur',   '2401030109'),
+      ] %}
+      {% for name, roll in members %}
+      <div class="student-row">
+        <div class="student-dot"></div>
+        <div>
+          <div class="student-name">{{ name }}</div>
+          <div class="student-roll">{{ roll }}</div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Submitted To -->
+      <div class="submitted-block">
+        <div class="submitted-heading">Submitted To</div>
+        {% set faculty = [
+          ' Ms AARTI GOEL ' ,
+    
+        ] %}
+        {% for f in faculty %}
+        <div class="faculty-row">
+          <div class="faculty-dot"></div>
+          <div class="faculty-name">{{ f }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Nav links -->
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="/dashboard/" class="nav-link {% if request.path.startswith('/dashboard') %}active{% endif %}">
+        <i class="fas fa-gauge-high"></i> Dashboard
+      </a>
+      <div class="nav-section">Analyse</div>
+      <a href="/content/analyse" class="nav-link {% if '/content' in request.path %}active{% endif %}">
+        <i class="fas fa-file-magnifying-glass"></i> Content Analyser
+      </a>
+      <a href="/image/analyse" class="nav-link {% if '/image' in request.path %}active{% endif %}">
+        <i class="fas fa-image"></i> Image Analyser
+      </a>
+      <div class="nav-section">Search</div>
+      <a href="/search/" class="nav-link {% if '/search' in request.path %}active{% endif %}">
+        <i class="fas fa-magnifying-glass"></i> Product Search
+      </a>
+      <a href="/content/history" class="nav-link">
+        <i class="fas fa-clock-rotate-left"></i> History
+      </a>
+    </nav>
+
+    <!-- User footer -->
+    <div class="sidebar-footer">
+      <div style="margin-bottom:6px"><i class="fas fa-circle-user" style="margin-right:5px"></i>{{ current_user.name }}</div>
+      <a href="/logout"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+  <!-- ── Main content ── -->
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-msgs">
+      {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% else %}
+<div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div style="position:fixed;top:16px;right:16px;z-index:999;max-width:320px">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% block auth_content %}{% endblock %}
+</div>
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+if(typeof particlesJS !== 'undefined'){
+  particlesJS("particles-js",{
+    particles:{
+      number:{value:55,density:{enable:true,value_area:1200}},
+      color:{value:["#c7d2fe","#ddd6fe","#e0e7ff","#ede9fe","#d1fae5"]},
+      shape:{type:"circle"},
+      opacity:{value:0.28,random:true,anim:{enable:true,speed:0.3,opacity_min:0.05,sync:false}},
+      size:{value:2,random:true,anim:{enable:true,speed:0.6,size_min:0.3,sync:false}},
+      line_linked:{enable:true,distance:160,color:"#c7d2fe",opacity:0.12,width:1},
+      move:{enable:true,speed:0.5,direction:"none",random:true,straight:false,out_mode:"out",bounce:false}
+    },
+    interactivity:{
+      detect_on:"canvas",
+      events:{onhover:{enable:true,mode:"grab"},onclick:{enable:false},resize:true},
+      modes:{grab:{distance:140,line_linked:{opacity:0.22}}}
+    },
+    retina_detect:true
+  });
+}
+</script>
+{% block scripts %}{% endblock %}
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,576 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — WTA{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ══════════════════════════════════════
+   TEAM SLIDER
+══════════════════════════════════════ */
+.team-slider-wrap {
+  position: relative;
+  margin-bottom: 28px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid rgba(79,70,229,.18);
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 32px rgba(79,70,229,.10);
+}
+
+.slider-track {
+  display: flex;
+  transition: transform 0.65s cubic-bezier(.45,.05,.15,1);
+  will-change: transform;
+}
+
+.team-slide {
+  min-width: 100%;
+  padding: 28px 32px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.team-slide::before {
+  content: '';
+  position: absolute;
+  left: -60px; top: -60px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  opacity: 0.10;
+  filter: blur(44px);
+}
+.slide-0::before { background: #4f46e5; }
+.slide-1::before { background: #7c3aed; }
+.slide-2::before { background: #0ea5e9; }
+
+/* Decorative right glow */
+.team-slide::after {
+  content: '';
+  position: absolute;
+  right: -40px; bottom: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  opacity: 0.06;
+  filter: blur(36px);
+}
+.slide-0::after { background: #818cf8; }
+.slide-1::after { background: #c084fc; }
+.slide-2::after { background: #38bdf8; }
+
+.member-avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 6px 24px rgba(0,0,0,.20);
+}
+.avatar-0 { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.avatar-1 { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.avatar-2 { background: linear-gradient(135deg, #0ea5e9, #4f46e5); }
+
+/* index badge on avatar */
+.member-avatar .av-index {
+  position: absolute;
+  bottom: -3px; right: -3px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--bg2);
+  border: 2px solid var(--accent);
+  font-size: 9px;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+
+.member-info { flex: 1; min-width: 0; z-index: 1; }
+
+.member-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.member-roll {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 1.2px;
+  margin-bottom: 6px;
+  opacity: .85;
+}
+.member-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+/* ── Divider ── */
+.member-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(79,70,229,.2), transparent);
+  margin: 10px 0 12px;
+}
+
+/* ── Module grid ── */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.module-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: transform .15s, box-shadow .15s;
+  cursor: default;
+}
+.module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0,0,0,.10);
+}
+.module-card i { font-size: 12px; margin-top: 1px; flex-shrink: 0; }
+
+/* colour themes per member */
+.mc-indigo {
+  background: rgba(79,70,229,.08);
+  border-color: rgba(79,70,229,.22);
+  color: var(--accent);
+}
+.mc-violet {
+  background: rgba(124,58,237,.08);
+  border-color: rgba(124,58,237,.22);
+  color: #7c3aed;
+}
+.mc-sky {
+  background: rgba(14,165,233,.08);
+  border-color: rgba(14,165,233,.22);
+  color: #0ea5e9;
+}
+.mc-rose {
+  background: rgba(225,29,72,.08);
+  border-color: rgba(225,29,72,.22);
+  color: #e11d48;
+}
+.mc-green {
+  background: rgba(5,150,105,.08);
+  border-color: rgba(5,150,105,.22);
+  color: #059669;
+}
+.mc-amber {
+  background: rgba(217,119,6,.08);
+  border-color: rgba(217,119,6,.22);
+  color: #d97706;
+}
+
+/* role pills (smaller, secondary) */
+.member-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+  backdrop-filter: blur(6px);
+}
+.role-primary { background: rgba(79,70,229,.12); border-color: rgba(79,70,229,.3); color: var(--accent); }
+.role-secondary { background: rgba(124,58,237,.10); border-color: rgba(124,58,237,.28); color: var(--accent2); }
+.role-tertiary { background: rgba(14,165,233,.10); border-color: rgba(14,165,233,.28); color: #0ea5e9; }
+
+/* slide counter + nav */
+.slider-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px 14px;
+  border-top: 1px solid rgba(209,213,246,.5);
+}
+.slider-dots { display: flex; gap: 8px; align-items: center; }
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all .3s;
+}
+.dot.active { background: var(--accent); width: 22px; border-radius: 4px; }
+.slider-arrows { display: flex; gap: 8px; }
+.arrow-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.7);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all .2s;
+}
+.arrow-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.slide-counter {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.team-slider-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 10px 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.team-slider-label i { font-size: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Welcome message (unchanged) ── -->
+<div class="section-header">
+  <h1>Dashboard</h1>
+  <p>Welcome back, <strong>{{ current_user.name }}</strong>. Here's your analysis overview.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TEAM MEMBER SLIDER  (add roles below)
+════════════════════════════════════════════════ -->
+<div class="team-slider-wrap">
+  <div class="team-slider-label">
+    <i class="fas fa-users"></i> Project Team
+  </div>
+
+  <!-- ── SLIDE TRACK ── -->
+  <div class="slider-track" id="sliderTrack">
+
+    <!-- ══ SLIDE 0 : Ruvir Gandhi ══ -->
+    <div class="team-slide slide-0">
+      <div class="member-avatar avatar-0">
+        RG
+        <span class="av-index">01</span>
+      </div>
+      <div class="member-info">
+        <div class="member-name">Ruvir Gandhi</div>
+        <div class="member-roll">2401030117</div>
+        <div class="member-title">Product Search &amp; Backend Lead</div>
+        <div class="member-roles">
+          <span class="role-pill role-primary"><i class="fas fa-magnifying-glass"></i> Product Search</span>
+          <span class="role-pill role-secondary"><i class="fas fa-server"></i> Backend Development</span>
+          <span class="role-pill role-tertiary"><i class="fas fa-clock-rotate-left"></i> History Module</span>
+        </div>
+        <div class="member-divider"></div>
+        <div class="module-grid">
+          <div class="module-card mc-indigo"><i class="fas fa-magnifying-glass-dollar"></i><span>Multi-Platform<br>Product Search</span></div>
+          <div class="module-card mc-indigo"><i class="fas fa-spider"></i><span>Price Scraper<br>Engine</span></div>
+          <div class="module-card mc-violet"><i class="fas fa-server"></i><span>Flask REST<br>API Routes</span></div>
+          <div class="module-card mc-violet"><i class="fas fa-database"></i><span>Database Schema<br>&amp; Models</span></div>
+          <div class="module-card mc-green"><i class="fas fa-clock-rotate-left"></i><span>Search History<br>&amp; Audit Log</span></div>
+          <div class="module-card mc-amber"><i class="fas fa-sort-amount-down"></i><span>Sort &amp; Filter<br>Results Logic</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 1 : Yatharth Mishra ══ -->
+    <div class="team-slide slide-1">
+      <div class="member-avatar avatar-1">
+        YM
+        <span class="av-index">02</span>
+      </div>
+      <div class="member-info">
+        <div class="member-name">Yatharth Mishra</div>
+        <div class="member-roll">2401030099</div>
+        <div class="member-title">Image Analyser &amp; Backend Lead</div>
+        <div class="member-roles">
+          <span class="role-pill role-primary"><i class="fas fa-image"></i> Image Analyser</span>
+          <span class="role-pill role-secondary"><i class="fas fa-server"></i> Backend Development</span>
+          <span class="role-pill role-tertiary"><i class="fas fa-eye"></i> Computer Vision</span>
+        </div>
+        <div class="member-divider"></div>
+        <div class="module-grid">
+          <div class="module-card mc-violet"><i class="fas fa-upload"></i><span>Image Upload<br>&amp; Processing</span></div>
+          <div class="module-card mc-violet"><i class="fas fa-eye"></i><span>UI Dark Pattern<br>Detector (CV)</span></div>
+          <div class="module-card mc-indigo"><i class="fas fa-font"></i><span>OCR Text<br>Extraction</span></div>
+          <div class="module-card mc-indigo"><i class="fas fa-server"></i><span>Image Analysis<br>API Routes</span></div>
+          <div class="module-card mc-green"><i class="fas fa-clock-rotate-left"></i><span>Image Analysis<br>History</span></div>
+          <div class="module-card mc-rose"><i class="fas fa-shield-halved"></i><span>Manipulation<br>Score Engine</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 2 : Aryan Rawat ══ -->
+    <div class="team-slide slide-2">
+      <div class="member-avatar avatar-2">
+        AR
+        <span class="av-index">03</span>
+      </div>
+      <div class="member-info">
+        <div class="member-name">Aryan Rawat</div>
+        <div class="member-roll">2401030097</div>
+        <div class="member-title">Content Analyser Lead</div>
+        <div class="member-roles">
+          <span class="role-pill role-tertiary"><i class="fas fa-file-magnifying-glass"></i> Content Analyser</span>
+          <span class="role-pill role-primary"><i class="fas fa-brain"></i> NLP Pipeline</span>
+          <span class="role-pill role-secondary"><i class="fas fa-palette"></i> UI / UX Design</span>
+        </div>
+        <div class="member-divider"></div>
+        <div class="module-grid">
+          <div class="module-card mc-sky"><i class="fas fa-file-magnifying-glass"></i><span>Content Analyser<br>Module</span></div>
+          <div class="module-card mc-sky"><i class="fas fa-brain"></i><span>NLP Dark Pattern<br>Analyser</span></div>
+          <div class="module-card mc-indigo"><i class="fas fa-globe"></i><span>Web Page<br>Scraper</span></div>
+          <div class="module-card mc-violet"><i class="fas fa-chart-bar"></i><span>Transparency<br>Score Engine</span></div>
+          <div class="module-card mc-amber"><i class="fas fa-palette"></i><span>UI / UX<br>Design System</span></div>
+          <div class="module-card mc-green"><i class="fas fa-store"></i><span>Website<br>Comparison View</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /slider-track -->
+
+  <!-- ── Footer: dots + arrows ── -->
+  <div class="slider-footer">
+    <div class="slider-dots" id="sliderDots">
+      <div class="dot active" onclick="goToSlide(0)"></div>
+      <div class="dot" onclick="goToSlide(1)"></div>
+      <div class="dot" onclick="goToSlide(2)"></div>
+    </div>
+    <span class="slide-counter" id="slideCounter">1 / 3</span>
+    <div class="slider-arrows">
+      <div class="arrow-btn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></div>
+      <div class="arrow-btn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     Stats, actions, recent activity
+════════════════════════════════════════ -->
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.total_content }}</div>
+    <div class="stat-label">Content Analyses</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.total_images }}</div>
+    <div class="stat-label">Image Analyses</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:{% if stats.avg_score >= 70 %}var(--green){% elif stats.avg_score >= 40 %}var(--yellow){% else %}var(--red){% endif %}">
+      {{ stats.avg_score }}
+    </div>
+    <div class="stat-label">Avg Transparency Score</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--red)">{{ stats.high_risk }}</div>
+    <div class="stat-label">High Risk Sites</div>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div class="grid-2" style="margin-bottom:28px">
+  <a href="/content/analyse" class="card" style="text-decoration:none;transition:border-color .2s"
+     onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:28px;color:var(--accent);margin-bottom:10px"><i class="fas fa-file-magnifying-glass"></i></div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px">Analyse URL</div>
+    <div style="color:var(--muted);font-size:13px">Detect dark patterns in any webpage</div>
+  </a>
+  <a href="/image/analyse" class="card" style="text-decoration:none;transition:border-color .2s"
+     onmouseover="this.style.borderColor='var(--accent2)'" onmouseout="this.style.borderColor='var(--border)'">
+    <div style="font-size:28px;color:var(--accent2);margin-bottom:10px"><i class="fas fa-image"></i></div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px">Image Analyser</div>
+    <div style="color:var(--muted);font-size:13px">Upload a product photo and compare prices</div>
+  </a>
+</div>
+
+<!-- Recent activity -->
+<div class="card">
+  <div class="card-title"><i class="fas fa-clock-rotate-left"></i> Recent Analyses</div>
+  {% if stats.recent %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>URL</th><th>Type</th><th>Score</th><th>Risk</th><th>Date</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stats.recent %}
+        <tr>
+          <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            <a href="{{ row.url }}" target="_blank" style="color:var(--accent);font-size:13px">
+              {{ row.url[:60] }}{% if row.url|length > 60 %}…{% endif %}
+            </a>
+          </td>
+          <td><span class="chip">{{ row.analysis_type }}</span></td>
+          <td>
+            <span style="font-family:'Space Mono',monospace;font-weight:700;
+              color:{% if (row.transparency_score or 0) >= 70 %}var(--green){% elif (row.transparency_score or 0) >= 40 %}var(--yellow){% else %}var(--red){% endif %}">
+              {{ row.transparency_score | round(0) | int if row.transparency_score else '—' }}
+            </span>
+          </td>
+          <td>
+            {% if row.risk_label %}
+            <span class="badge {% if row.risk_label == 'Transparent' %}badge-green{% elif row.risk_label == 'Moderate' %}badge-yellow{% else %}badge-red{% endif %}">
+              {{ row.risk_label }}
+            </span>
+            {% endif %}
+          </td>
+          <td class="text-muted text-sm">{{ row.created_at.strftime('%d %b %Y') if row.created_at else '' }}</td>
+          <td><a href="/content/result/{{ row.id }}" class="btn btn-sm btn-secondary">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:40px;color:var(--muted)">
+    <i class="fas fa-chart-line" style="font-size:36px;margin-bottom:12px;display:block"></i>
+    No analyses yet. Start by <a href="/content/analyse" style="color:var(--accent)">analysing a URL</a>
+    or <a href="/image/analyse" style="color:var(--accent)">uploading a product image</a>.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* ══════════════════════════════════════
+   AUTO SLIDER
+══════════════════════════════════════ */
+(function () {
+  const track   = document.getElementById('sliderTrack');
+  const dots    = document.querySelectorAll('.dot');
+  const counter = document.getElementById('slideCounter');
+  const total   = dots.length;
+  let current   = 0;
+  let timer     = null;
+
+  function goToSlide(idx) {
+    current = (idx + total) % total;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${total}`;
+    resetTimer();
+  }
+
+  window.goToSlide = goToSlide;
+  window.nextSlide = () => goToSlide(current + 1);
+  window.prevSlide = () => goToSlide(current - 1);
+
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => goToSlide(current + 1), 3800);
+  }
+
+  /* pause on hover */
+  const wrap = document.querySelector('.team-slider-wrap');
+  wrap.addEventListener('mouseenter', () => clearInterval(timer));
+  wrap.addEventListener('mouseleave', resetTimer);
+
+  /* swipe support */
+  let startX = 0;
+  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive: true});
+  track.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) dx < 0 ? nextSlide() : prevSlide();
+  }, {passive: true});
+
+  resetTimer();
+})();
+
+/* ══════════════════════════════════════
+   ENHANCED PARTICLES — more sparkle
+══════════════════════════════════════ */
+if (typeof particlesJS !== 'undefined') {
+  particlesJS('particles-js', {
+    particles: {
+      number: { value: 110, density: { enable: true, value_area: 900 } },
+      color:  { value: ['#a5b4fc','#c4b5fd','#818cf8','#6366f1','#e0e7ff','#ddd6fe','#93c5fd'] },
+      shape:  {
+        type: ['circle', 'triangle', 'star'],
+        stroke: { width: 0, color: '#000' },
+        polygon: { nb_sides: 5 }
+      },
+      opacity: {
+        value: 0.55,
+        random: true,
+        anim: { enable: true, speed: 0.6, opacity_min: 0.12, sync: false }
+      },
+      size: {
+        value: 3.2,
+        random: true,
+        anim: { enable: true, speed: 1.2, size_min: 0.4, sync: false }
+      },
+      line_linked: {
+        enable: true,
+        distance: 140,
+        color: '#a5b4fc',
+        opacity: 0.22,
+        width: 1
+      },
+      move: {
+        enable: true,
+        speed: 0.85,
+        direction: 'none',
+        random: true,
+        straight: false,
+        out_mode: 'out',
+        bounce: false,
+        attract: { enable: true, rotateX: 600, rotateY: 1200 }
+      }
+    },
+    interactivity: {
+      detect_on: 'canvas',
+      events: {
+        onhover: { enable: true, mode: 'bubble' },
+        onclick: { enable: true, mode: 'repulse' },
+        resize: true
+      },
+      modes: {
+        bubble:  { distance: 180, size: 6, duration: 0.4, opacity: 0.8, speed: 3 },
+        repulse: { distance: 120, duration: 0.4 },
+        grab:    { distance: 140, line_linked: { opacity: 0.35 } }
+      }
+    },
+    retina_detect: true
+  });
+}
+</script>
+{% endblock %}

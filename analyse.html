@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Content Analyser — WTA{% endblock %}
+{% block extra_head %}
+<style>
+.mode-tabs{display:flex;gap:0;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:20px}
+.mode-tab{flex:1;padding:9px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;
+  text-align:center;transition:all .2s;border:none;background:transparent;color:var(--muted)}
+.mode-tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(79,70,229,.3)}
+.mode-panel{display:none}.mode-panel.active{display:block}
+.badge-new-feat{background:rgba(79,70,229,.12);color:var(--accent);border:1px solid rgba(79,70,229,.25);
+  padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;vertical-align:middle;margin-left:6px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="section-header">
+  <h1><i class="fas fa-file-magnifying-glass" style="color:var(--accent);margin-right:10px"></i>Content Analyser</h1>
+  <p>Detect dark patterns, or paste a product link to compare manipulation scores across all seller sites.</p>
+</div>
+
+<div style="max-width:640px">
+  <!-- Mode tabs -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('single')" id="tab-single">
+      <i class="fas fa-link" style="margin-right:6px"></i>Single Page
+    </button>
+    <button class="mode-tab" onclick="switchMode('product')" id="tab-product">
+      <i class="fas fa-store" style="margin-right:6px"></i>Website Comparison
+    </button>
+  </div>
+
+  <!-- Single page mode -->
+  <div class="mode-panel active" id="panel-single">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-link"></i> Analyse Any Webpage</div>
+      <form method="POST" action="/content/analyse">
+        <input type="hidden" name="mode" value="single">
+        <div class="form-group">
+          <label class="form-label">Webpage URL</label>
+          <input class="form-control" type="url" name="url"
+            placeholder="https://example.com/product-page" required autofocus
+            value="{{ request.form.get('url','') if request.form.get('mode','single')=='single' else '' }}">
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+          <i class="fas fa-magnifying-glass"></i> Analyse for Dark Patterns
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Product link mode -->
+  <div class="mode-panel" id="panel-product">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-store"></i> Website Comparison</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+        Paste any product URL. We'll detect the product, find where it's sold across the web,
+        and score each site's manipulation tactics — then visualise the comparison.
+      </p>
+      <form method="POST" action="/content/analyse">
+        <input type="hidden" name="mode" value="product">
+        <div class="form-group">
+          <label class="form-label">Product URL</label>
+          <input class="form-control" type="url" name="url"
+            placeholder="https://www.amazon.in/dp/... or any product page" required
+            value="{{ request.form.get('url','') if request.form.get('mode','single')=='product' else '' }}">
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">
+            Supports Amazon, Flipkart, Meesho, Myntra, Nykaa, Croma, and more.
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+          <i class="fas fa-chart-bar"></i> Compare Across All Sites
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- What we detect -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-title"><i class="fas fa-circle-info"></i> What We Detect</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      {% for label in ['Fake Urgency','Hidden Costs','Forced Continuity','Misleading Discounts',
+                        'Confirm Shaming','Roach Motel','Social Proof Manipulation','Misdirection'] %}
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+        padding:8px 12px;font-size:13px;color:var(--muted)">
+        <i class="fas fa-shield-halved" style="color:var(--accent);margin-right:6px"></i>{{ label }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+function switchMode(mode) {
+  ['single','product'].forEach(m => {
+    document.getElementById('panel-'+m).classList.toggle('active', m===mode);
+    document.getElementById('tab-'+m).classList.toggle('active', m===mode);
+  });
+}
+// Restore active tab if returning from failed POST
+{% if request.form.get('mode') == 'product' %}switchMode('product');{% endif %}
+</script>
+{% endblock %}
